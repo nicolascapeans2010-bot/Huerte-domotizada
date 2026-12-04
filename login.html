@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Login - Huerto Domotizado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(160deg, #0f172a 0%, #14532d 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 36px 28px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .login-logo .icon {
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+    }
+
+    .login-logo h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .login-logo p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .error-message {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+      text-align: center;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-logo">
+      <div class="icon">🌱</div>
+      <h1>Huerto Domotizado</h1>
+      <p>Inicia sesión para continuar</p>
+    </div>
+
+    <div class="error-message" id="errorMessage">
+      Usuario o contraseña incorrectos
+    </div>
+
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="form-group">
+        <label for="username">Usuario</label>
+        <input type="text" id="username" placeholder="Introduce tu usuario" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <div class="input-wrapper">
+          <input type="password" id="password" placeholder="Introduce tu contraseña" required>
+          <button type="button" class="toggle-password" onclick="togglePassword()">👁️</button>
+        </div>
+      </div>
+
+      <button type="submit" class="login-btn">Entrar</button>
+    </form>
+
+    <div class="login-footer">
+      Usuario: <strong>admin</strong> / Contraseña: <strong>huerto123</strong>
+    </div>
+  </div>
+
+  <script>
+    const VALID_USER = "admin";
+    const VALID_PASS = "huerto123";
+
+    // Si ya está logueado, redirigir a la app
+    if (localStorage.getItem("huertoLoggedIn") === "true") {
+      window.location.href = "index.html";
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const errorMsg = document.getElementById("errorMessage");
+
+      if (username === VALID_USER && password === VALID_PASS) {
+        localStorage.setItem("huertoLoggedIn", "true");
+        window.location.href = "index.html"; // Redirige a la aplicación
+      } else {
+        errorMsg.classList.add("show");
+        document.getElementById("password").value = "";
+      }
+      return false;
+    }
+
+    function togglePassword() {
+      const passwordInput = document.getElementById("password");
+      const btn = event.target;
+      if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        btn.textContent = "🙈";
+      } else {
+        passwordInput.type = "password";
+        btn.textContent = "👁️";
+      }
+    }
+  </script>
+</body>
+</html>
