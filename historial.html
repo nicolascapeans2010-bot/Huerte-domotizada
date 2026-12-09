@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Historial - Huerto Domotizado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --primary: #22c55e;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #14532d, #166534);
+      padding: 20px 16px 24px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .logo span { font-size: 1.5rem; }
+
+    .back-btn {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    main {
+      padding: 20px 16px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .filters {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .filter-group {
+      margin-bottom: 14px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .filter-group input,
+    .filter-group select {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .time-range {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-item {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .history-user {
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .history-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .history-details {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .history-type {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .history-type.control { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .history-type.mode { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+    .history-type.action { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state span {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 18px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .nav-item.active { color: var(--primary); }
+    .nav-item span { font-size: 1.3rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="logo">
+        <span>🌱</span>
+        <div>Historial</div>
+      </div>
+      <a href="index.html" class="back-btn">← Volver</a>
+    </div>
+  </header>
+
+  <main>
+    <h2>📈 Historial de cambios</h2>
+
+    <div class="filters">
+      <div class="filter-group">
+        <label>Fecha</label>
+        <input type="date" id="filterDate">
+      </div>
+
+      <div class="filter-group">
+        <label>Rango de horas</label>
+        <div class="time-range">
+          <select id="filterHourFrom">
+            <option value="0">Desde 00:00</option>
+            <option value="1">Desde 01:00</option>
+            <option value="2">Desde 02:00</option>
+            <option value="3">Desde 03:00</option>
+            <option value="4">Desde 04:00</option>
+            <option value="5">Desde 05:00</option>
+            <option value="6">Desde 06:00</option>
+            <option value="7">Desde 07:00</option>
+            <option value="8">Desde 08:00</option>
+            <option value="9">Desde 09:00</option>
+            <option value="10">Desde 10:00</option>
+            <option value="11">Desde 11:00</option>
+            <option value="12">Desde 12:00</option>
+            <option value="13">Desde 13:00</option>
+            <option value="14">Desde 14:00</option>
+            <option value="15">Desde 15:00</option>
+            <option value="16">Desde 16:00</option>
+            <option value="17">Desde 17:00</option>
+            <option value="18">Desde 18:00</option>
+            <option value="19">Desde 19:00</option>
+            <option value="20">Desde 20:00</option>
+            <option value="21">Desde 21:00</option>
+            <option value="22">Desde 22:00</option>
+            <option value="23">Desde 23:00</option>
+          </select>
+
+          <select id="filterHourTo">
+            <option value="23">Hasta 23:00</option>
+            <option value="0">Hasta 00:00</option>
+            <option value="1">Hasta 01:00</option>
+            <option value="2">Hasta 02:00</option>
+            <option value="3">Hasta 03:00</option>
+            <option value="4">Hasta 04:00</option>
+            <option value="5">Hasta 05:00</option>
+            <option value="6">Hasta 06:00</option>
+            <option value="7">Hasta 07:00</option>
+            <option value="8">Hasta 08:00</option>
+            <option value="9">Hasta 09:00</option>
+            <option value="10">Hasta 10:00</option>
+            <option value="11">Hasta 11:00</option>
+            <option value="12">Hasta 12:00</option>
+            <option value="13">Hasta 13:00</option>
+            <option value="14">Hasta 14:00</option>
+            <option value="15">Hasta 15:00</option>
+            <option value="16">Hasta 16:00</option>
+            <option value="17">Hasta 17:00</option>
+            <option value="18">Hasta 18:00</option>
+            <option value="19">Hasta 19:00</option>
+            <option value="20">Hasta 20:00</option>
+            <option value="21">Hasta 21:00</option>
+            <option value="22">Hasta 22:00</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn btn-primary" onclick="applyFilter()">Filtrar</button>
+        <button class="btn btn-secondary" onclick="resetFilter()">Hoy</button>
+      </div>
+    </div>
+
+    <div class="history-list" id="historyList">
+      <!-- Se rellena con JavaScript -->
+    </div>
+  </main>
+
+  <nav>
+    <a href="index.html" class="nav-item"><span>🏠</span>Inicio</a>
+    <a href="historial.html" class="nav-item active"><span>📈</span>Historial</a>
+    <a href="#" class="nav-item"><span>⚙️</span>Ajustes</a>
+    <a href="#" class="nav-item"><span>🔔</span>Alertas</a>
+  </nav>
+
+  <script>
+    // Protección de login
+    if (localStorage.getItem("huertoLoggedIn") !== "true") {
+      window.location.href = "login.html";
+    }
+
+    const HISTORY_KEY = "huertoHistory";
+
+    // Poner la fecha de hoy por defecto
+    function setToday() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('filterDate').value = today;
+      document.getElementById('filterHourFrom').value = "0";
+      document.getElementById('filterHourTo').value = "23";
+    }
+
+    function applyFilter() {
+      const dateStr = document.getElementById('filterDate').value;
+      const hourFrom = parseInt(document.getElementById('filterHourFrom').value);
+      const hourTo = parseInt(document.getElementById('filterHourTo').value);
+
+      const history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+
+      const filtered = history.filter(entry => {
+        const date = new Date(entry.timestamp);
+        const entryDate = date.toISOString().split('T')[0];
+        const entryHour = date.getHours();
+
+        if (entryDate !== dateStr) return false;
+
+        if (hourFrom <= hourTo) {
+          return entryHour >= hourFrom && entryHour <= hourTo;
+        } else {
+          return entryHour >= hourFrom || entryHour <= hourTo;
+        }
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <span>📭</span>
+            <p>No hay cambios registrados<br>en esta fecha y rango de horas</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(entry => {
+        const date = new Date(entry.timestamp);
+        const timeStr = date.toLocaleTimeString('es-ES', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+
+        const typeLabels = {
+          control: 'Control',
+          mode: 'Modo',
+          action: 'Acción'
+        };
+
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        item.innerHTML = `
+          <div class="history-header">
+            <div class="history-user">${entry.user}</div>
+            <div class="history-time">${timeStr}</div>
+          </div>
+          <div class="history-details">${entry.details}</div>
+          <span class="history-type ${entry.type}">${typeLabels[entry.type] || entry.type}</span>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function resetFilter() {
+      setToday();
+      applyFilter();
+    }
+
+    // Inicializar
+    setToday();
+    applyFilter();
+  </script>
+</body>
+</html>
