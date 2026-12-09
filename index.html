@@ -433,8 +433,8 @@
   </main>
 
   <nav>
-    <a href="#" class="nav-item active"><span>🏠</span>Inicio</a>
-    <a href="#" class="nav-item"><span>📈</span>Historial</a>
+    <a href="index.html" class="nav-item active"><span>🏠</span>Inicio</a>
+    <a href="historial.html" class="nav-item"><span>📈</span>Historial</a>
     <a href="#" class="nav-item"><span>⚙️</span>Ajustes</a>
     <a href="#" class="nav-item"><span>🔔</span>Alertas</a>
   </nav>
@@ -442,27 +442,61 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Protección: si no está logueado, redirigir al login
+    // Protección de login
     if (localStorage.getItem("huertoLoggedIn") !== "true") {
       window.location.href = "login.html";
     }
 
     function logout() {
       localStorage.removeItem("huertoLoggedIn");
+      localStorage.removeItem("huertoCurrentUser");
       window.location.href = "login.html";
     }
 
-    // ===== Lógica de la aplicación =====
-    let controls = { irrigation: false, lights: false, fan: false };
+    // ===== SISTEMA DE HISTORIAL =====
+    const HISTORY_KEY = "huertoHistory";
 
+    function addToHistory(type, action, details, data = null) {
+      const history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+      const currentUser = localStorage.getItem("huertoCurrentUser") || "Desconocido";
+
+      const entry = {
+        id: Date.now() + Math.random(),
+        timestamp: new Date().toISOString(),
+        user: currentUser,
+        type: type,
+        action: action,
+        details: details,
+        data: data
+      };
+
+      history.unshift(entry);
+
+      // Guardar solo los últimos 500 registros
+      if (history.length > 500) {
+        history.length = 500;
+      }
+
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }
+
+    // ===== Estado de los controles =====
+    let controls = {
+      irrigation: false,
+      lights: false,
+      fan: false
+    };
+
+    // ===== Reloj =====
     function updateTime() {
       const now = new Date();
-      document.getElementById('currentTime').textContent = 
+      document.getElementById('currentTime').textContent =
         now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
     }
     setInterval(updateTime, 1000);
     updateTime();
 
+    // ===== Sensores =====
     function updateSensors() {
       let soil = Math.floor(Math.random() * 25) + 50;
       document.getElementById('soilMoisture').textContent = soil;
@@ -489,38 +523,74 @@
     setInterval(updateSensors, 4000);
     updateSensors();
 
+    // ===== Modo Automático / Manual =====
     function setMode(mode) {
       document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
       event.target.classList.add('active');
-      showToast(mode === 'auto' ? 'Modo Automático activado' : 'Modo Manual activado');
+
+      const modeText = mode === 'auto' ? 'Automático' : 'Manual';
+      showToast(`Modo ${modeText} activado`);
+
+      addToHistory("mode", "change_mode", `Cambió al modo ${modeText}`, { mode });
     }
 
+    // ===== Controles =====
     function toggleControl(type) {
       controls[type] = !controls[type];
       const statusEl = document.getElementById(type + 'Status');
-      if (type === 'irrigation') statusEl.textContent = controls[type] ? 'Regando...' : 'Apagado';
-      if (type === 'lights') statusEl.textContent = controls[type] ? 'Encendidas' : 'Apagadas';
-      if (type === 'fan') statusEl.textContent = controls[type] ? 'Encendido' : 'Apagado';
-      showToast((type === 'irrigation' ? 'Riego' : type === 'lights' ? 'Luces' : 'Ventilador') + (controls[type] ? ' activado' : ' desactivado'));
+
+      let statusText = "";
+      let actionName = "";
+
+      if (type === 'irrigation') {
+        statusText = controls[type] ? 'Regando...' : 'Apagado';
+        actionName = controls[type] ? 'irrigation_on' : 'irrigation_off';
+      }
+      if (type === 'lights') {
+        statusText = controls[type] ? 'Encendidas' : 'Apagadas';
+        actionName = controls[type] ? 'lights_on' : 'lights_off';
+      }
+      if (type === 'fan') {
+        statusText = controls[type] ? 'Encendido' : 'Apagado';
+        actionName = controls[type] ? 'fan_on' : 'fan_off';
+      }
+
+      statusEl.textContent = statusText;
+
+      const label = type === 'irrigation' ? 'Riego' : type === 'lights' ? 'Luces' : 'Ventilador';
+      showToast(label + (controls[type] ? ' activado' : ' desactivado'));
+
+      addToHistory("control", actionName, `${label} ${controls[type] ? 'activado' : 'desactivado'}`, {
+        control: type,
+        state: controls[type]
+      });
     }
 
+    // ===== Acciones rápidas =====
     function quickAction(action) {
       if (action === 'riego') {
         document.getElementById('irrigationToggle').checked = true;
         controls.irrigation = true;
         document.getElementById('irrigationStatus').textContent = 'Riego de 5 min...';
         showToast('Riego de 5 minutos iniciado');
+
+        addToHistory("action", "quick_irrigation", "Inició riego rápido de 5 minutos");
+
         setTimeout(() => {
           document.getElementById('irrigationToggle').checked = false;
           controls.irrigation = false;
           document.getElementById('irrigationStatus').textContent = 'Apagado';
           showToast('Riego finalizado');
+
+          addToHistory("action", "quick_irrigation_end", "Finalizó riego rápido de 5 minutos");
         }, 5000);
       } else {
         showToast('Ciclo de luz programado');
+        addToHistory("action", "light_cycle", "Programó un ciclo de luz");
       }
     }
 
+    // ===== Toast =====
     function showToast(message) {
       const toast = document.getElementById('toast');
       toast.textContent = message;
