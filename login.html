@@ -14,6 +14,7 @@
       --text: #f1f5f9;
       --text-muted: #94a3b8;
       --border: #334155;
+      --danger: #ef4444;
     }
 
     * {
@@ -35,7 +36,7 @@
 
     .login-container {
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       background: var(--card);
       border-radius: 24px;
       padding: 36px 28px;
@@ -45,7 +46,7 @@
 
     .login-logo {
       text-align: center;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
     }
 
     .login-logo .icon {
@@ -64,8 +65,33 @@
       font-size: 0.9rem;
     }
 
+    .tabs {
+      display: flex;
+      margin-bottom: 24px;
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
     .form-group {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .form-group label {
@@ -107,18 +133,26 @@
       cursor: pointer;
     }
 
-    .error-message {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
+    .message {
       font-size: 0.85rem;
       padding: 10px 14px;
       border-radius: 10px;
       margin-bottom: 16px;
-      display: none;
       text-align: center;
+      display: none;
     }
 
-    .error-message.show {
+    .message.error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+
+    .message.success {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    .message.show {
       display: block;
     }
 
@@ -135,11 +169,16 @@
       margin-top: 8px;
     }
 
-    .login-footer {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+    .login-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .form-section {
+      display: none;
+    }
+
+    .form-section.active {
+      display: block;
     }
   </style>
 </head>
@@ -148,65 +187,220 @@
     <div class="login-logo">
       <div class="icon">🌱</div>
       <h1>Huerto Domotizado</h1>
-      <p>Inicia sesión para continuar</p>
+      <p>Acceso al sistema</p>
     </div>
 
-    <div class="error-message" id="errorMessage">
-      Usuario o contraseña incorrectos
+    <!-- Pestañas Login / Registro -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('login')">Iniciar sesión</button>
+      <button class="tab-btn" onclick="showTab('register')">Crear usuario</button>
     </div>
 
-    <form id="loginForm" onsubmit="return handleLogin(event)">
-      <div class="form-group">
-        <label for="username">Usuario</label>
-        <input type="text" id="username" placeholder="Introduce tu usuario" required>
-      </div>
+    <!-- Mensajes -->
+    <div class="message error" id="errorMessage"></div>
+    <div class="message success" id="successMessage"></div>
 
-      <div class="form-group">
-        <label for="password">Contraseña</label>
-        <div class="input-wrapper">
-          <input type="password" id="password" placeholder="Introduce tu contraseña" required>
-          <button type="button" class="toggle-password" onclick="togglePassword()">👁️</button>
+    <!-- ========== FORMULARIO DE LOGIN ========== -->
+    <div class="form-section active" id="loginSection">
+      <form onsubmit="return handleLogin(event)">
+        <div class="form-group">
+          <label for="loginUsername">Usuario</label>
+          <input type="text" id="loginUsername" placeholder="Introduce tu usuario" required>
         </div>
-      </div>
 
-      <button type="submit" class="login-btn">Entrar</button>
-    </form>
+        <div class="form-group">
+          <label for="loginPassword">Contraseña</label>
+          <div class="input-wrapper">
+            <input type="password" id="loginPassword" placeholder="Introduce tu contraseña" required>
+            <button type="button" class="toggle-password" onclick="togglePassword('loginPassword', this)">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn">Entrar</button>
+      </form>
+    </div>
+
+    <!-- ========== FORMULARIO DE REGISTRO ========== -->
+    <div class="form-section" id="registerSection">
+      <form onsubmit="return handleRegister(event)">
+        <div class="form-group">
+          <label for="regUsername">Nuevo usuario</label>
+          <input type="text" id="regUsername" placeholder="Elige un nombre de usuario" required minlength="3">
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Contraseña</label>
+          <div class="input-wrapper">
+            <input type="password" id="regPassword" placeholder="Mínimo 4 caracteres" required minlength="4">
+            <button type="button" class="toggle-password" onclick="togglePassword('regPassword', this)">👁️</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword2">Repetir contraseña</label>
+          <div class="input-wrapper">
+            <input type="password" id="regPassword2" placeholder="Repite la contraseña" required minlength="4">
+            <button type="button" class="toggle-password" onclick="togglePassword('regPassword2', this)">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn">Crear usuario</button>
+      </form>
+    </div>
   </div>
 
   <script>
-    const VALID_USER = "admin";
-    const VALID_PASS = "huerto123";
+    // ==================== SISTEMA DE USUARIOS ====================
 
-    // Si ya está logueado, redirigir a la app
+    // Clave donde se guardan los usuarios
+    const USERS_KEY = "huertoUsers";
+
+    // Crear el usuario admin por defecto la primera vez
+    function initUsers() {
+      let users = JSON.parse(localStorage.getItem(USERS_KEY));
+
+      if (!users || users.length === 0) {
+        users = [
+          { username: "admin", password: "huerto123" }
+        ];
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      }
+    }
+
+    // Ejecutar al cargar
+    initUsers();
+
+    // Si ya está logueado, ir a la app
     if (localStorage.getItem("huertoLoggedIn") === "true") {
       window.location.href = "index.html";
     }
 
+    // ==================== CAMBIAR PESTAÑAS ====================
+    function showTab(tab) {
+      // Botones
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Secciones
+      document.getElementById('loginSection').classList.remove('active');
+      document.getElementById('registerSection').classList.remove('active');
+
+      if (tab === 'login') {
+        document.getElementById('loginSection').classList.add('active');
+      } else {
+        document.getElementById('registerSection').classList.add('active');
+      }
+
+      // Limpiar mensajes
+      hideMessages();
+    }
+
+    // ==================== LOGIN ====================
     function handleLogin(event) {
       event.preventDefault();
+      hideMessages();
 
-      const username = document.getElementById("username").value.trim();
-      const password = document.getElementById("password").value;
-      const errorMsg = document.getElementById("errorMessage");
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
 
-      if (username === VALID_USER && password === VALID_PASS) {
+      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+
+      const userFound = users.find(u => u.username === username && u.password === password);
+
+      if (userFound) {
         localStorage.setItem("huertoLoggedIn", "true");
-        window.location.href = "index.html"; // Redirige a la aplicación
+        localStorage.setItem("huertoCurrentUser", username); // Guardamos quién entró
+        window.location.href = "index.html";
       } else {
-        errorMsg.classList.add("show");
-        document.getElementById("password").value = "";
+        showError("Usuario o contraseña incorrectos");
+        document.getElementById("loginPassword").value = "";
       }
+
       return false;
     }
 
-    function togglePassword() {
-      const passwordInput = document.getElementById("password");
-      const btn = event.target;
-      if (passwordInput.type === "password") {
-        passwordInput.type = "text";
+    // ==================== REGISTRO (CREAR USUARIO) ====================
+    function handleRegister(event) {
+      event.preventDefault();
+      hideMessages();
+
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const password2 = document.getElementById("regPassword2").value;
+
+      // Validaciones
+      if (username.length < 3) {
+        showError("El usuario debe tener al menos 3 caracteres");
+        return false;
+      }
+
+      if (password.length < 4) {
+        showError("La contraseña debe tener al menos 4 caracteres");
+        return false;
+      }
+
+      if (password !== password2) {
+        showError("Las contraseñas no coinciden");
+        return false;
+      }
+
+      let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+
+      // Comprobar si el usuario ya existe
+      const exists = users.some(u => u.username.toLowerCase() === username.toLowerCase());
+      if (exists) {
+        showError("Ese nombre de usuario ya existe");
+        return false;
+      }
+
+      // Crear el nuevo usuario
+      users.push({
+        username: username,
+        password: password
+      });
+
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+      showSuccess("Usuario creado correctamente. Ya puedes iniciar sesión.");
+
+      // Limpiar formulario
+      document.getElementById("regUsername").value = "";
+      document.getElementById("regPassword").value = "";
+      document.getElementById("regPassword2").value = "";
+
+      // Cambiar automáticamente a la pestaña de login después de 1.5s
+      setTimeout(() => {
+        document.querySelectorAll('.tab-btn')[0].click();
+      }, 1500);
+
+      return false;
+    }
+
+    // ==================== UTILIDADES ====================
+    function showError(msg) {
+      const el = document.getElementById("errorMessage");
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function showSuccess(msg) {
+      const el = document.getElementById("successMessage");
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function hideMessages() {
+      document.getElementById("errorMessage").classList.remove("show");
+      document.getElementById("successMessage").classList.remove("show");
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
         btn.textContent = "🙈";
       } else {
-        passwordInput.type = "password";
+        input.type = "password";
         btn.textContent = "👁️";
       }
     }
