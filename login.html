@@ -210,16 +210,26 @@
     const USERS_KEY = "huertoUsers";
     const PENDING_KEY = "huertoPendingUsers";
 
-    // Crear admin por defecto
+    // Forzar que el admin exista con la contraseña correcta
     function initUsers() {
-      let users = JSON.parse(localStorage.getItem(USERS_KEY));
-      if (!users || users.length === 0) {
-        users = [{ username: "admin", password: "abc123.." }];
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+
+      const adminIndex = users.findIndex(u => u.username === "admin");
+
+      if (adminIndex === -1) {
+        // Si no existe el admin, lo creamos
+        users.push({ username: "admin", password: "abc123.." });
+      } else {
+        // Si ya existe, actualizamos su contraseña
+        users[adminIndex].password = "abc123..";
       }
+
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
+
     initUsers();
 
+    // Si ya está logueado, ir a la app
     if (localStorage.getItem("huertoLoggedIn") === "true") {
       window.location.href = "index.html";
     }
@@ -227,9 +237,16 @@
     function showTab(tab) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       event.target.classList.add('active');
+
       document.getElementById('loginSection').classList.remove('active');
       document.getElementById('registerSection').classList.remove('active');
-      document.getElementById(tab === 'login' ? 'loginSection' : 'registerSection').classList.add('active');
+
+      if (tab === 'login') {
+        document.getElementById('loginSection').classList.add('active');
+      } else {
+        document.getElementById('registerSection').classList.add('active');
+      }
+
       hideMessages();
     }
 
@@ -239,8 +256,8 @@
 
       const username = document.getElementById("loginUsername").value.trim();
       const password = document.getElementById("loginPassword").value;
-      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
 
+      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
       const userFound = users.find(u => u.username === username && u.password === password);
 
       if (userFound) {
@@ -248,7 +265,7 @@
         localStorage.setItem("huertoCurrentUser", username);
         window.location.href = "index.html";
       } else {
-        // Comprobar si está pendiente
+        // Comprobar si está pendiente de aprobación
         const pending = JSON.parse(localStorage.getItem(PENDING_KEY)) || [];
         const isPending = pending.some(u => u.username === username);
 
@@ -257,8 +274,10 @@
         } else {
           showError("Usuario o contraseña incorrectos");
         }
+
         document.getElementById("loginPassword").value = "";
       }
+
       return false;
     }
 
@@ -274,10 +293,12 @@
         showError("El usuario debe tener al menos 3 caracteres");
         return false;
       }
+
       if (password.length < 4) {
         showError("La contraseña debe tener al menos 4 caracteres");
         return false;
       }
+
       if (password !== password2) {
         showError("Las contraseñas no coinciden");
         return false;
