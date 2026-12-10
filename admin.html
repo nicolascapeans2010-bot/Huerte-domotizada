@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Administración - Huerto Domotizado</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --primary: #22c55e;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #14532d, #166534);
+      padding: 20px 16px 24px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .logo span { font-size: 1.5rem; }
+
+    .back-btn {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    main { padding: 20px 16px; }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .user-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-item:last-child { border-bottom: none; }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .user-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-approve {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .btn-reject, .btn-delete {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="logo">
+        <span>🔐</span>
+        <div>Administración</div>
+      </div>
+      <a href="index.html" class="back-btn">← Volver</a>
+    </div>
+  </header>
+
+  <main>
+    <h2>Solicitudes pendientes <span class="badge" id="pendingCount">0</span></h2>
+    <div class="card" id="pendingList">
+      <div class="empty">No hay solicitudes pendientes</div>
+    </div>
+
+    <h2>Usuarios activos <span class="badge" id="usersCount">0</span></h2>
+    <div class="card" id="usersList">
+      <div class="empty">No hay usuarios</div>
+    </div>
+  </main>
+
+  <script>
+    // Solo el admin puede entrar
+    const currentUser = localStorage.getItem("huertoCurrentUser");
+    if (localStorage.getItem("huertoLoggedIn") !== "true" || currentUser !== "admin") {
+      alert("Acceso denegado. Solo el administrador puede entrar aquí.");
+      window.location.href = "index.html";
+    }
+
+    const USERS_KEY = "huertoUsers";
+    const PENDING_KEY = "huertoPendingUsers";
+
+    function loadData() {
+      const pending = JSON.parse(localStorage.getItem(PENDING_KEY)) || [];
+      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+
+      // Contadores
+      document.getElementById("pendingCount").textContent = pending.length;
+      document.getElementById("usersCount").textContent = users.length;
+
+      // Lista de pendientes
+      const pendingList = document.getElementById("pendingList");
+      if (pending.length === 0) {
+        pendingList.innerHTML = `<div class="empty">No hay solicitudes pendientes</div>`;
+      } else {
+        pendingList.innerHTML = pending.map((user, index) => {
+          const date = new Date(user.requestedAt).toLocaleString("es-ES");
+          return `
+            <div class="user-item">
+              <div>
+                <div class="user-name">${user.username}</div>
+                <div class="user-date">Solicitado: ${date}</div>
+              </div>
+              <div class="actions">
+                <button class="btn btn-approve" onclick="approveUser(${index})">Aprobar</button>
+                <button class="btn btn-reject" onclick="rejectUser(${index})">Rechazar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Lista de usuarios activos
+      const usersList = document.getElementById("usersList");
+      usersList.innerHTML = users.map((user, index) => {
+        const isAdmin = user.username === "admin";
+        return `
+          <div class="user-item">
+            <div>
+              <div class="user-name">${user.username} ${isAdmin ? "(Administrador)" : ""}</div>
+            </div>
+            <div class="actions">
+              ${isAdmin ? "" : `<button class="btn btn-delete" onclick="deleteUser(${index})">Eliminar</button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function approveUser(index) {
+      const pending = JSON.parse(localStorage.getItem(PENDING_KEY)) || [];
+      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+
+      const user = pending[index];
+      users.push({ username: user.username, password: user.password });
+      pending.splice(index, 1);
+
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+
+      loadData();
+      alert(`Usuario "${user.username}" aprobado correctamente`);
+    }
+
+    function rejectUser(index) {
+      const pending = JSON.parse(localStorage.getItem(PENDING_KEY)) || [];
+      const user = pending[index];
+
+      if (confirm(`¿Seguro que quieres rechazar a "${user.username}"?`)) {
+        pending.splice(index, 1);
+        localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+        loadData();
+      }
+    }
+
+    function deleteUser(index) {
+      const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+      const user = users[index];
+
+      if (user.username === "admin") {
+        alert("No se puede eliminar al administrador");
+        return;
+      }
+
+      if (confirm(`¿Seguro que quieres eliminar al usuario "${user.username}"?`)) {
+        users.splice(index, 1);
+        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        loadData();
+      }
+    }
+
+    // Cargar al iniciar
+    loadData();
+  </script>
+</body>
+</html>
