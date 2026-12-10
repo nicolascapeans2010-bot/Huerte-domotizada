@@ -210,26 +210,17 @@
     const USERS_KEY = "huertoUsers";
     const PENDING_KEY = "huertoPendingUsers";
 
-    // Forzar que el admin exista con la contraseña correcta
+    // Forzar creación/actualización del admin
     function initUsers() {
-      let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
-
-      const adminIndex = users.findIndex(u => u.username === "admin");
-
-      if (adminIndex === -1) {
-        // Si no existe el admin, lo creamos
-        users.push({ username: "admin", password: "abc123.." });
-      } else {
-        // Si ya existe, actualizamos su contraseña
-        users[adminIndex].password = "abc123..";
-      }
-
+      // Borramos usuarios antiguos y creamos el admin limpio
+      const users = [
+        { username: "admin", password: "abc123" }
+      ];
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
 
     initUsers();
 
-    // Si ya está logueado, ir a la app
     if (localStorage.getItem("huertoLoggedIn") === "true") {
       window.location.href = "index.html";
     }
@@ -265,7 +256,6 @@
         localStorage.setItem("huertoCurrentUser", username);
         window.location.href = "index.html";
       } else {
-        // Comprobar si está pendiente de aprobación
         const pending = JSON.parse(localStorage.getItem(PENDING_KEY)) || [];
         const isPending = pending.some(u => u.username === username);
 
@@ -315,7 +305,6 @@
         return false;
       }
 
-      // Guardar como solicitud pendiente
       pending.push({
         username: username,
         password: password,
